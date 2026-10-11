@@ -1,0 +1,14 @@
+{
+  "name": "swi",
+  "owner": {
+    "name": "Arif Aydogmus"
+  },
+  "description": "SWI: document-based AI workflow for Claude Code.",
+  "plugins": [
+    {
+      "name": "swi",
+      "source": "./",
+      "description": "Sets up a document-based AI workflow in a project and runs it day to day: a PM agent, advisor roles, prompts, sprints and session context."
+    }
+  ]
+}
