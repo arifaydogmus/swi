@@ -68,6 +68,10 @@ New invariants are added only with the user's approval.
 | When | Use |
 |---|---|
 | A session ends | `session-close` skill |
+[if autonomy != supervised]
+| Deliver a task or the backlog end to end | `deliver` skill (PM) |
+| Review a PR and handle its comments | `pr-watch` skill (PM) |
+[end]
 
 ## Language Policy
 

@@ -22,6 +22,10 @@ You receive a prompt number or path, and whether you run in sprint mode. Read:
 - Follow the test, comment and language policies in `CLAUDE.md`.
 - Never push, never force, never rewrite history.
 
+## Direct mode
+
+When the PM runs you outside a sprint ("Direct mode"): work in the current working tree, do not edit the prompt file, and do not commit; the PM commits approved work.
+
 ## Sprint mode
 
 The PM tells you which of two sprint setups you run in. In both, do not edit the prompt file (the PM owns prompt status), and touch only the files your prompt needs.

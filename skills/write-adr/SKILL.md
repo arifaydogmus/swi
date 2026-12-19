@@ -5,7 +5,7 @@ description: Record an architecture decision as a new ADR in docs/adr/ and mark 
 
 # Write an ADR
 
-Write an ADR only for a decision the user made (through a STOP-GATE or explicitly). An ADR records it; it does not make it.
+Write an ADR only for a decision the user made (through a STOP-GATE or explicitly), or a routine decision closed by the `decide` skill. When `devils_advocate` is `on-adr`, the decision must have gone through `decide` first. An ADR records it; it does not make it.
 
 1. **Number:** list `docs/adr/`; next number = highest `NNN` + 1, or `001` if empty. Slug: short, kebab-case, English.
 2. **Template:** `${CLAUDE_PLUGIN_ROOT}/templates/artifacts/adr.md`. Headings and prose in the document language from `docs/agents/workflow.md`; frontmatter keys and values in English. `date` is today.

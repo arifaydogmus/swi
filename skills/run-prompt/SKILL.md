@@ -30,7 +30,11 @@ You implement one prompt in this session. You are the main session, so you can a
 5. Write `docs/reports/<same file name as the prompt>`. Use `${CLAUDE_PLUGIN_ROOT}/templates/artifacts/report.md` as the skeleton, with headings in the document language.
 6. Set the prompt's `status` to the report's status.
 
-## 3. Git
+## 3. Audit
+
+If `auditor` in `workflow.md` is `every-prompt`, spawn `auditor` with the prompt path, the report and the changed files (`git diff -- <files>` plus new files). On REJECT, fix the findings, update the report and audit again; after `max_audit_rejections` rejections, ask the user. If `security: yes` is in the prompt's frontmatter and `security_review` is `on-trigger`, run `security-reviewer` first on the same files and fix `critical` and `high` findings.
+
+## 4. Git
 
 Apply `commit_after_implementation` from `workflow.md`:
 - `auto`: commit the files this work changed, the report and the prompt. Stage them by path; never stage unrelated changes.
@@ -39,6 +43,6 @@ Apply `commit_after_implementation` from `workflow.md`:
 
 Never push.
 
-## 4. Finish
+## 5. Finish
 
 Tell the user the report status, the report path, and that the PM processes the report in its next session.

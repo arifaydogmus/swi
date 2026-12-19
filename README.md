@@ -17,7 +17,7 @@ A Claude Code plugin that sets up a document-based AI workflow in a project and 
 | `/swi:pm` | Turns the current session into the PM (CLI alternative: `claude --agent pm`). |
 | `/swi:run-prompt NNN` | Implements prompt `NNN` in the current session and writes its report. |
 
-The PM uses these skills on its own: `write-prompt`, `write-adr`, `triage`, `sprint-plan`, `sprint-start`, `session-close`. A SessionStart hook adds `docs/CONTEXT.md` to every session.
+The PM uses these skills on its own: `decide`, `write-prompt`, `write-adr`, `triage`, `sprint-plan`, `sprint-start`, `session-close`. With `autonomy` set to assisted or autonomous you also get `/swi:deliver` and `/swi:pr-watch` (below). A SessionStart hook adds `docs/CONTEXT.md` to every session.
 
 Typical flow:
 
@@ -25,6 +25,27 @@ Typical flow:
 2. `/swi:pm` and describe the work. The PM asks advisors, opens STOP-GATEs and writes a prompt.
 3. In another session: `/swi:run-prompt NNN`.
 4. Back in the PM: it reads the report and updates the status. With sprints: "plan the sprint", then "start the sprint".
+
+## Quality gates and autonomy
+
+`/swi:init` asks which gates you want. Defaults are conservative; everything that costs extra agent calls is opt-in.
+
+| Setting | Options |
+|---|---|
+| Auditor | off / sprint-only / every-prompt |
+| Devil's advocate (max 2 rounds before a decision is closed) | off / on-adr / on-risk / always |
+| Security review | on-demand / on-trigger (prompts matching your security topics) |
+| PR review (`code-reviewer`) | off / manual / auto |
+| PR comments | off / report-only / fix-trivial / fix-all |
+| Autonomy | supervised / assisted / autonomous |
+| Push and PR | never / branch-and-pr (never merges) |
+
+Autonomy:
+- **supervised**: the PM asks at every decision and approval (the original behaviour).
+- **assisted**: you work next to the PM. `/swi:deliver` runs a task or the ready backlog end to end, with no routine approvals; a decision that is yours stops it and asks.
+- **autonomous**: you hand over work and read the report later. A decision that is yours goes to `docs/status/decision-queue.md` while the unaffected work continues. The run ends with a report: what shipped, what waits for you, with a recommendation each.
+
+At every level, unverifiable values, security decisions, hard-to-reverse changes and scope conflicts are never decided for you. For unattended runs, schedule `/swi:deliver` and `/swi:pr-watch` (`/schedule`, `/loop` or `claude -p`) with a permission allowlist for the commands your project needs.
 
 ## What it generates
 
@@ -35,7 +56,7 @@ CLAUDE.md
 docs/CONTEXT.md            project state, max 9,000 characters
 docs/GLOSSARY.md
 docs/adr/  docs/specs/  docs/prompts/  docs/reports/
-docs/status/pm-status.md   docs/status/pm-notes-<topic>.md
+docs/status/pm-status.md   docs/status/pm-notes-<topic>.md   docs/status/decision-queue.md (autonomy on)
 docs/agents/               workflow.md, issue-tracker.md, triage-labels.md, domain.md
 docs/sprints/              if sprints are on
 docs/issues/               if the file-based tracker is chosen

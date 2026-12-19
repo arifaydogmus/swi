@@ -20,6 +20,8 @@ description: Run a planned SWI sprint - sprint branch, waves of implementers, au
 
 ## 1. Approval
 
+If `autonomy` in `workflow.md` is `assisted` or `autonomous`, skip this step: the `deliver` skill invocation is the approval. Otherwise:
+
 STOP-GATE (always): show the team (implementers in parallel, auditor, advisors) and the wave plan. Start only after approval.
 
 ## 2. Git preparation (modes A and B)
@@ -33,7 +35,7 @@ Mode C: set the statuses only.
 
 ## 3. Waves
 
-For each wave in order. Ask approval before the wave if `sprint_autonomy` is `per-wave`, and before each task if it is `per-task`.
+For each wave in order. Ask approval before the wave if `sprint_autonomy` is `per-wave`, and before each task if it is `per-task` (never when `autonomy` is `assisted` or `autonomous`).
 
 ### Launch
 
@@ -47,17 +49,17 @@ Set each prompt's `status: running` as you launch it.
 
 Read the report (mode A: `git show swi/NNN-slug:docs/reports/NNN-slug.md`; modes B and C: the file in the working tree).
 
-- **`blocked`:** STOP-GATE with the report's Blocker question. Send the answer to the same implementer with `SendMessage` (its name or agent ID) and wait for its new result.
+- **`blocked`:** (when `autonomy` is `autonomous`: queue it with the `decide` skill, step 4, and carry on with the other tasks; resume this implementer when the answer arrives) STOP-GATE with the report's Blocker question. Send the answer to the same implementer with `SendMessage` (its name or agent ID) and wait for its new result.
 - **`failed`:** STOP-GATE: retry with guidance, write a follow-up prompt, or drop the task.
 - **`done` or `partial`:** run the quality gate.
 
 ### Quality gate
 
-Spawn `auditor` (unnamed) with the prompt path, the report, and what to diff:
+Skip the auditor if `auditor` is `off` (only possible with sprints off). If `security_review` is `on-trigger` and the prompt has `security: yes`, run `security-reviewer` first, as in `deliver` step 2. Spawn `auditor` (unnamed) with the prompt path, the report, and what to diff:
 - mode A: branch `swi/NNN-slug` against base `sprint/NN`,
 - modes B and C: the assigned files in the working tree (`git diff -- <files>` plus new files listed in the report).
 
-- **REJECT:** send the findings to the same implementer with `SendMessage`, wait, and audit again. After 2 rejections, STOP-GATE: accept as `partial`, write a follow-up prompt, or drop the task.
+- **REJECT:** send the findings to the same implementer with `SendMessage`, wait, and audit again. After `max_audit_rejections` (default 2) rejections, STOP-GATE (queue in `autonomous`): accept as `partial`, write a follow-up prompt, or drop the task.
 - **APPROVE:**
   - Mode A: `git merge --no-ff swi/NNN-slug -m "Merge swi/NNN-slug"` on `sprint/NN`. On a conflict, run `git merge --abort` and open a STOP-GATE; never resolve code conflicts yourself.
   - Mode B: stage the assigned files and the report by path and commit on `sprint/NN`.
