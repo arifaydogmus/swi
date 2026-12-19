@@ -65,6 +65,21 @@ One `AskUserQuestion` call per round, at most 4 questions per call and at most 4
 
 1. May prompt numbers appear in tracked files (code, documents)? Yes / No.
 
+### Round 6 — Quality gates
+
+Defaults are conservative: every automatic step that costs extra agent calls is opt-in.
+
+1. Auditor (read-only check of each implementation against its acceptance criteria): Sprint only (Recommended) / Every prompt / Off. With sprints on, Off is not offered.
+2. Devil's advocate (a read-only agent that attacks decisions before they are closed; at most 2 rounds): On risky decisions (Recommended) / On every ADR / Always / Off.
+3. Security review: On demand (Recommended, the PM asks `security-reviewer` when it sees fit) / On trigger (every prompt that matches security topics gets a security review before the audit). On trigger needs the `security-reviewer` role: add it and say so. For On trigger, ask what counts as security-relevant (default: authentication and authorization, payments, secrets, user input handling, dependency changes, file and network access).
+4. PR review (a `code-reviewer` agent reviews a pull request): Manual (Recommended) / Automatic after a PR is opened / Off.
+
+### Round 7 — Autonomy
+
+1. Autonomy: Supervised (Recommended: the PM asks you at every decision and approval) / Assisted (you work alongside: the PM runs the whole delivery without routine approvals and asks at once when a decision is yours) / Autonomous (you hand over work and read the report later: decisions that are yours are queued in `docs/status/decision-queue.md` while unaffected work continues). Explain that gate classes (unverifiable values, security, hard-to-reverse, scope conflicts) always stop or queue, at every level.
+2. PR comments (only if PR review is not Off, or autonomy is not Supervised): Report only (Recommended) / Fix trivial ones, queue the rest / Fix all after the decision is closed / Ignore.
+3. Push and PR (only if autonomy is not Supervised): Never, I do it (Recommended) / Deliver may push its own branch and open a PR. It never merges, never force-pushes.
+
 ### Derived values
 
 | Key | Value |
@@ -77,6 +92,13 @@ One `AskUserQuestion` call per round, at most 4 questions per call and at most 4
 | `commit_after_implementation` | `auto`, `ask` or `never` |
 | `pm_commits_docs` | `yes` or `no` |
 | `sprint_autonomy` | `plan`, `per-wave` or `per-task` |
+| `auditor` | `off`, `sprint-only` or `every-prompt` (at least `sprint-only` when sprints are on) |
+| `devils_advocate` | `off`, `on-adr`, `on-risk` or `always` |
+| `security_review` / `security_triggers` | `on-demand` or `on-trigger` / the user's list, else `n/a` |
+| `pr_review` | `off`, `manual` or `auto` |
+| `pr_comments` | `off`, `report-only`, `fix-trivial` or `fix-all` (`off` if not asked) |
+| `autonomy` | `supervised`, `assisted` or `autonomous` |
+| `push_and_pr` | `never` or `branch-and-pr` (`never` if not asked) |
 | `worktrees` | `on` only if sprints = yes, team = subagents, commit ≠ never, and the repo has a commit; else `off` |
 | `test_policy` | `on-request`, `every-change` or `critical-modules` |
 | `comment_policy` | `none`, `constraints-only` or `header-and-constraints` |
@@ -101,14 +123,17 @@ Fill `{{...}}` placeholders from the answers. Leave no placeholder unfilled; if 
    - `docs/CONTEXT.md` from `templates/docs/CONTEXT.md`. The summary uses only what the user said and what the files show. Stay under 9,000 characters.
    - `docs/GLOSSARY.md` from `templates/docs/GLOSSARY.md`.
    - `docs/status/pm-status.md` from `templates/docs/pm-status.md`.
+   - `docs/status/decision-queue.md` from `templates/docs/decision-queue.md`, only if `autonomy` is not `supervised`.
 3. Configuration in `docs/agents/`:
    - `workflow.md`: fill every key. When sprints are off, write `n/a` for the sprint-only keys (`worktrees`, `sprint_autonomy`, `parallel_implementers`).
    - `issue-tracker.md`: keep only the chosen tracker's section.
    - `triage-labels.md`: as is (translated).
+   - `workflow.md` also: fill the Quality gates and Autonomy values; `devils_advocate_agent` and `code_reviewer_agent` are `n/a` unless that agent is generated.
    - `domain.md`: drop the `docs/sprints/` row if sprints are off and the `docs/issues/` row unless the tracker is file-based.
 4. Agents in `.claude/agents/`:
-   - `pm.md`: `{{AGENT_LIST}}` = selected advisors and `implementer`, comma-separated. `{{ADVISOR_LIST}}` = selected advisors.
+   - `pm.md`: `{{AGENT_LIST}}` = selected roles, `devils-advocate` when `devils_advocate` is not `off`, `code-reviewer` when `pr_review` is not `off`, and `implementer`, comma-separated. `{{ADVISOR_LIST}}` = selected roles only.
    - `implementer.md`: remove the `isolation: worktree` line when `worktrees` is `off`.
+   - `devils-advocate.md` and `code-reviewer.md` from `templates/agents/`, under the conditions above. Generate `auditor.md` only when `auditor` is not `off`.
    - Each selected advisor from `templates/agents/<role>.md`. For `ui-ux-designer`, `{{PLATFORM_FOCUS}}` is `, with emphasis on the target platforms' guidelines (Apple HIG, Material Design)` when Mobile is selected, otherwise empty.
 5. `.claude/settings.json`: read it if it exists and merge, keeping every existing key.
    - Agent Teams: set `env.CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` to `"1"`.
@@ -125,4 +150,5 @@ Tell the user, briefly:
 - if Agent Teams: the variable also changes ordinary delegation (named subagents start as teammates),
 - if `worktree.baseRef` was set: every new worktree in this project, including `claude --worktree` sessions, now branches from the current HEAD,
 - the PM's edit guard is a frontmatter hook in `.claude/agents/pm.md`; it runs only after the workspace trust dialog is accepted,
+- the autonomy level, in one sentence of what it changes; if not Supervised: `/swi:deliver` runs work end to end, `/swi:pr-watch` handles a PR (schedule it with `/loop` or `/schedule` for unattended use),
 - next step: start a **new session** (agents in a newly created `.claude/agents/` load only in a new session), then run `/swi:pm`, or `claude --agent pm` in the CLI.

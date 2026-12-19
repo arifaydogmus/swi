@@ -5,6 +5,7 @@ status: draft
 # sprint: NN
 # issues: [42]
 # depends_on: [012]
+# security: yes   # security-relevant; triggers the security review
 ---
 
 # {{NNN}} — {{TITLE}}

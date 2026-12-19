@@ -1,7 +1,7 @@
 {
   "name": "swi",
   "displayName": "SWI",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Sets up a document-based AI workflow in a project and runs it day to day: a PM agent, advisor roles, prompts, sprints and session context.",
   "author": {
     "name": "Arif Aydogmus",

@@ -10,7 +10,7 @@ The implementer sees only the prompt file and the repository, never this convers
 1. **Ready?** All decisions the work depends on are made (open STOP-GATEs first). Otherwise write it as `status: draft` and list the open questions under Context.
 2. **Number:** list `docs/prompts/`; next number = highest `NNN` + 1, or `001` if empty. Slug: short, kebab-case, English.
 3. **Template:** `${CLAUDE_PLUGIN_ROOT}/templates/artifacts/prompt.md`. Headings and prose in the document language from `docs/agents/workflow.md`; frontmatter keys and status values in English.
-4. **Frontmatter:** `number`, `title`, `status` (`ready`, or `draft` per step 1). Add `sprint`, `issues` and `depends_on` only when they apply.
+4. **Frontmatter:** `number`, `title`, `status` (`ready`, or `draft` per step 1). Add `sprint`, `issues` and `depends_on` only when they apply. Add `security: yes` when `security_review` is `on-trigger` and the work matches `security_triggers`.
 5. **Body:**
    - Goal: one or two sentences.
    - Context: point to files, specs, ADRs, glossary terms, earlier prompts and reports. Include the decisions taken with the user.
